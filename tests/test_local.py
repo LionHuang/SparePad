@@ -140,9 +140,37 @@ assert a.radio.avoid == '/phone1' and a.radio.host is None and a.mode == 'play' 
 # low battery lights the screen once per threshold
 class Batt(FakeRadio): batt, values = 'x', {'x': b''}
 Batt.push = lambda *z: None
-a = app(); a.radio, a.level, a.sent = Batt(), 11, 0; b.charging = lambda: False; b.BATTERY_LOG = os.devnull
+a = app(); a.radio, a.level, a.sent = Batt(), 11, 0; a.minutes = 0; b.charging = lambda: False
 for lv, want in ((10, 'low'), (9, ''), (5, 'low'), (4, '')):
     a.toast = ''; b.battery = lambda lv=lv: lv; a.each_minute(1); assert a.toast == want, lv
+
+# log files: settings changes without the typed name, reasons for a lost connection, no addresses, a limit
+import shutil, subprocess
+real_write, out = os.write, []
+os.write = lambda fd, data: out.append(data.decode()) or len(data)
+a = app(); a.logged = dict(a.set); a.set.update(xy=True, bt_name='Secret'); b.App.store(a); b.App.store(a)
+assert len(out) == 1 and 'xy=True' in out[0] and 'bt_name=typed' in out[0] and 'Secret' not in out[0], out
+b.log('x', '/org/bluez/hci0/dev_AA_BB_CC_DD_EE_0F', 'aa:bb:cc:dd:ee:0f'); assert out[1].count('(address)') == 2 and 'BB' not in out[1].upper().replace('ADDRESS', '')
+rad = object.__new__(b.Radio); rad.last_host, rad.changed = b.HCI + '/dev_1', []
+for p in (b.HCI + '/dev_1', b.HCI + '/dev_2'):
+    b.Radio.on_signal(rad, dict(member='Disconnected', path=p, args=['org.bluez.Reason.Timeout', 'text']))
+assert len(out) == 3 and out[2].endswith('reason: Timeout\n'), out
+b.log_left[0] = 1; b.log('last'); b.log('too many'); assert len(out) == 4
+def full(fd, data): raise OSError(28, 'full')
+b.log_left[0] = 5000; os.write = full; b.log('card full, keep playing'); os.write = real_write; b.log_left[0] = 0
+
+# log files: the newest ten are kept, and an unusable card falls back to /tmp
+if shutil.which('sh'):
+    src_sh = open(os.path.join(BT, 'lib', 'supervisor.sh'), encoding='utf-8').read()
+    func = src_sh[src_sh.index('new_log() {'):src_sh.index('sys() {')]
+    with tempfile.TemporaryDirectory() as tmp:
+        go = lambda code: subprocess.run(['sh', '-c', func + code], cwd=tmp, capture_output=True, text=True).stdout
+        go('DIR="with space"; mkdir "$DIR"; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do new_log; echo $i > "$LOG"; done')
+        logs = os.path.join(tmp, 'with space', 'logs')
+        assert {f: open(os.path.join(logs, f)).read().strip() for f in os.listdir(logs)} == \
+            {'log.txt': '12', **{'log-%d.txt' % n: str(12 - n) for n in range(1, 10)}}
+        go('DIR="with space"; new_log; new_log'); assert open(os.path.join(logs, 'log-1.txt')).read().strip() == '12'   # an empty one is reused
+        assert go('echo x > file; DIR=file; new_log; echo "$LOG"').strip() == '/tmp/sparepad.log'
 
 # random mashing: no crash, nothing leaks while a menu is open, nothing stays pressed
 random.seed(int(os.environ.get('SEED', 1))); NAMES = [*m.BUTTONS, *m.DPAD]

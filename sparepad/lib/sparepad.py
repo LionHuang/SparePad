@@ -28,7 +28,6 @@ BLUEZ, HCI = 'org.bluez', '/org/bluez/hci0'
 PROPS, OM = 'org.freedesktop.DBus.Properties', 'org.freedesktop.DBus.ObjectManager'
 SVC, CHR, DSC = 'org.bluez.GattService1', 'org.bluez.GattCharacteristic1', 'org.bluez.GattDescriptor1'
 ADV, AGENT, DEV = 'org.bluez.LEAdvertisement1', 'org.bluez.Agent1', 'org.bluez.Device1'
-BATTERY_LOG = '/tmp/sparepad-battery.csv'
 DIM_AFTER, CONFIRM_FOR, TRY_FOR, MENU_FOR, AVOID_FOR = 30, 25, 15, 60, 60
 COMBOS = {'start': 2.0, 'l1': 1.0, 'r1': 1.0}       # held together with Select
 DEFAULTS = {'swap': False, 'ab': False, 'xy': False, 'screen': 'off', 'device': 'auto', 'bt_name': ''}
@@ -46,8 +45,30 @@ REPORT_MAP = bytes.fromhex(
     'c0')
 
 
+ADDRESS = re.compile(r'([0-9A-Fa-f]{2}[:_]){5}[0-9A-Fa-f]{2}')
+log_left = [5000]       # lines; something that repeats for hours must not fill the card
+
+
 def log(*a):
-    print(time.strftime('%H:%M:%S'), *a, flush=True)
+    """One line in logs/log.txt. People share these files: no phone names, and addresses are masked."""
+    if log_left[0] > 0:
+        log_left[0] -= 1
+        text = ADDRESS.sub('(address)', ' '.join(map(str, a)))
+        try:
+            os.write(1, ('%s %s\n' % (time.strftime('%F %T'), text)).encode())
+        except OSError:
+            pass        # card full or read-only: playing is more important
+
+
+def crashed(*e):
+    import traceback
+    log('crash', ''.join(traceback.format_exception(*e)).strip())
+
+
+def changes(old, new):
+    """What to log about settings; the Bluetooth name was typed by a person, so not its text."""
+    return ['%s=%s' % (k, ('typed' if v else 'automatic') if k == 'bt_name' else v)
+            for k, v in new.items() if old.get(k) != v]
 
 
 def system(*cmd):
@@ -165,6 +186,7 @@ class Radio:
         self.objs, self.values = {}, {}
         self.lost, self.changed = False, []
         self.host, self.host_name, self.ask, self.ask_end = None, '', None, 0.0
+        self.last_host = None
         self.advertising, self.avoid, self.avoid_end = False, None, 0.0
         h = self.service(0, '1812')
         self.char(h, 0, '2a4a', ['read'], bytes([0x11, 0x01, 0, 0x02]))
@@ -255,6 +277,8 @@ class Radio:
             self.lost = True
         elif m['member'] == 'PropertiesChanged' and path.startswith(HCI + '/dev_') and 'Connected' in a[1]:
             self.changed.append((path, a[1]['Connected']))
+        elif m['member'] == 'Disconnected' and path == self.last_host and a:
+            log('reason:', str(a[0]).rpartition('.')[2])        # Timeout, Remote, Local...
 
     def on_device(self, path, connected):
         if not connected:
@@ -269,6 +293,7 @@ class Radio:
             self.hang_up(path)              # another phone was asked for, this one has to wait
         elif d.get('Connected') and not icon.startswith(('audio', 'input')):
             self.host, self.host_name = path, d.get('Alias', '')
+            self.last_host = path
 
     def hang_up(self, path):
         try:
@@ -302,7 +327,8 @@ class Radio:
     def start(self):
         b = self.bus
         for rule in ("type='signal',sender='org.bluez',interface='%s'" % PROPS,
-                     "type='signal',sender='org.bluez',interface='%s',member='InterfacesRemoved'" % OM):
+                     "type='signal',sender='org.bluez',interface='%s',member='InterfacesRemoved'" % OM,
+                     "type='signal',sender='org.bluez',interface='%s',member='Disconnected'" % DEV):
             b.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus', 'AddMatch', 's', (rule,))
         b.call(BLUEZ, '/org/bluez', 'org.bluez.AgentManager1', 'RegisterAgent', 'os',
                (ROOT + '/agent', 'NoInputNoOutput'))
@@ -432,7 +458,7 @@ class App:
         self.combo, self.fired, self.mute, self.tap, self.lower = None, False, set(), None, False
         self.toast, self.toast_end = '', 0.0
         self.dim, self.awake_at, self.shown, self.sent = False, time.monotonic(), None, 0
-        self.level = battery()
+        self.level, self.minutes, self.logged = battery(), 0, dict(self.set)
 
     # ---- Bluetooth name: typed by the user, else from the profile, else the model ----
     def auto_name(self):
@@ -446,7 +472,6 @@ class App:
         if name != self.name:
             self.name = name
             self.radio.rename(name)
-            log('new Bluetooth name')
 
     # ---- screen ----
     def say(self, what, now):
@@ -553,6 +578,10 @@ class App:
         self.store()
 
     def store(self):
+        new = changes(self.logged, self.set)
+        if new:
+            log('settings', *new)
+            self.logged = dict(self.set)
         try:
             save('settings.json', self.set)
         except OSError as e:
@@ -665,14 +694,10 @@ class App:
             r.push(r.batt, bytes([self.level]))
         if r.host:
             system('awake')                 # cut scenes have no input, do not fall asleep
-        try:
-            with open(glob.glob('/sys/class/power_supply/*battery/voltage_now')[0]) as f:
-                volt = f.read().strip()
-            with open(BATTERY_LOG, 'a') as f:
-                f.write('%s,%d,%s,%s,%d\n' % (time.strftime('%F %T'), self.level, volt,
-                                              'on' if r.host else 'wait', self.sent))
-        except (OSError, IndexError):
-            pass
+        if self.minutes % 5 == 0:
+            log('battery %d%%%s,' % (self.level, ' charging' if charging() else ''),
+                'connected' if r.host else 'waiting', 'sent', self.sent)
+        self.minutes += 1
 
     def run(self):
         r, last, host = self.radio, padmap.NEUTRAL, None
@@ -757,8 +782,10 @@ class App:
 
 def main():
     signal.signal(signal.SIGTERM, lambda *a: sys.exit(0))
+    sys.excepthook = crashed
     app = App()
     log('sparepad', VERSION, 'model', app.model or '?', 'system', SYSTEM, 'profile', app.key)
+    log('settings', *(changes(DEFAULTS, app.set) or ['all default']))
     for n in range(4):
         radio = None
         try:

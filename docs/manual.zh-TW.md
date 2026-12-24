@@ -70,14 +70,14 @@
 
 ## 回報問題
 
-請附上機型、手機型號，還有這個指令印出的內容（裡面的藍牙位址已經遮掉）：
+1. 在終端機輸入 `sh /roms/pad status`，它會把系統資訊存成檔案。
+2. 用電腦打開掌機的 `roms/ports/sparepad/logs`，把裡面的檔案附上來。
+3. 寫下掌機和手機的型號，還有大約幾點出問題。
 
-```
-sh /roms/pad status
-```
+SparePad 會留下最近 10 次的紀錄，`log.txt` 是最新的，所以重開過也沒關係。裡面有連線和斷線的時間、設定和電量，不會有手機名稱、藍牙位址或你按了哪些鍵。
 
 自己做的設定檔如果好用，歡迎分享 `devices/my-device.json`，格式說明在 [devices.md](devices.md)。
 
 ## 會裝什麼
 
-只會新增檔案：`ports/sparepad/`、`/usr/lib/sparepad/`、`/etc/init.d/S50sparepad`，以及 `ports` 裡的一個選單項目。藍牙的部分用 root 執行，因為 BlueZ 和系統工具需要。它不開網路連接埠，也不會把資料傳到網路上。紀錄放在 `/tmp`，重開機就消失。
+只會新增檔案：`ports/sparepad/`、`/usr/lib/sparepad/`、`/etc/init.d/S50sparepad`，以及 `ports` 裡的一個選單項目。藍牙的部分用 root 執行，因為 BlueZ 和系統工具需要。它不開網路連接埠，也不會把資料傳到網路上。紀錄只存在掌機的 `ports/sparepad/logs`。

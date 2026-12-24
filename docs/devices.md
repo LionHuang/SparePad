@@ -17,7 +17,7 @@ A profile tells SparePad which key is which. It is a JSON file in `sparepad/devi
 | Field | Meaning |
 |---|---|
 | `name` | shown in the menu |
-| `models` | model names this fits; used by **Auto** (printed as `model` in `/tmp/sparepad.log`) |
+| `models` | model names this fits; used by **Auto** (printed as `model` in `logs/log.txt`) |
 | `systems` | firmware names this fits, when the model does not matter |
 | `inputs` | names of the input devices, as listed in `/proc/bus/input/devices` |
 | `buttons` | `a b x y l1 r1 l2 r2 select start l3 r3 up down left right`. A, B, Select and Start are required, leave out what does not exist |

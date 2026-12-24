@@ -70,14 +70,14 @@ They still control the handheld and are not sent to the phone.
 
 ## Reporting a problem
 
-Please include your handheld, your phone, and the output of this command. Bluetooth addresses in it are already hidden.
+1. Type `sh /roms/pad status` in Terminal. It saves the system details to a file.
+2. On a computer, open `roms/ports/sparepad/logs` on the handheld and attach the files in it.
+3. Tell us your handheld, your phone, and roughly when it went wrong.
 
-```
-sh /roms/pad status
-```
+SparePad keeps the logs of the last 10 times you opened it, and `log.txt` is the newest, so it is fine if you have restarted it. They contain connection times, settings and battery level, but no phone names, Bluetooth addresses or which buttons you pressed.
 
 If you made a profile that works well, please share `devices/my-device.json`. The format is in [devices.md](devices.md).
 
 ## What it installs
 
-Only new files: `ports/sparepad/`, `/usr/lib/sparepad/`, `/etc/init.d/S50sparepad` and one menu entry in `ports`. The Bluetooth part runs as root, because BlueZ and the firmware tools need it. It opens no network ports and sends nothing to the internet. Logs are in `/tmp` and disappear on restart.
+Only new files: `ports/sparepad/`, `/usr/lib/sparepad/`, `/etc/init.d/S50sparepad` and one menu entry in `ports`. The Bluetooth part runs as root, because BlueZ and the firmware tools need it. It opens no network ports and sends nothing to the internet. Logs stay on the handheld, in `ports/sparepad/logs`.

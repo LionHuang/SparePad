@@ -4,3 +4,4 @@ status.json*
 settings.json*
 my-device.json
 dist/
+logs/

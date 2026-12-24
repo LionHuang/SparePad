@@ -78,13 +78,17 @@ case "${1:-install}" in
         echo "Removed. You can now delete the folder $HERE"
         echo "已移除，現在可以刪掉資料夾 $HERE" ;;
     status)     # everything a bug report needs, without names or Bluetooth addresses
+        mkdir -p "$HERE/logs" 2> /dev/null
+        {
         echo "SparePad $(cat "$HERE/VERSION"), installed: $(cat "$LIB/VERSION" 2> /dev/null || echo no)"
         echo "system: $SYSTEM, $(sed -n 's/^PRETTY_NAME=//p' /etc/os-release), model: $(sys model), language: $(sys lang)"
         echo "python: $(python3 --version 2>&1), bluez: $(bluetoothctl --version 2> /dev/null)"
         echo "input devices:"
-        sed -n 's/^N: Name=/  /p' /proc/bus/input/devices
+        sed -n '/(AVRCP)/d;s/^N: Name=/  /p' /proc/bus/input/devices      # not the names of headphones
         echo "profiles: $(ls "$HERE/devices" | tr '\n' ' ')"
-        tail -n 25 /tmp/sparepad.log 2> /dev/null | sed 's/\([0-9A-F][0-9A-F][:_]\)\{5\}[0-9A-F][0-9A-F]/(address)/g'
-        tail -n 3 /tmp/sparepad-battery.csv 2> /dev/null ;;
+        tail -n 15 "$HERE/logs/log.txt" 2> /dev/null
+        } | tee "$HERE/logs/status.txt"
+        echo "For a bug report, attach the files in $HERE/logs"
+        echo "回報問題時，請附上這個資料夾裡的檔案：$HERE/logs" ;;
     *) sed -n '2,4p' "$0"; exit 2 ;;
 esac
