@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "name": "nuubOS",
+  "systems": ["nuubos"],
+  "inputs": ["nuubOS Gamepad"],
+  "sticks_from": "adc-joystick",
+  "buttons": {
+    "a": "k305", "b": "k304", "x": "k307", "y": "k308",
+    "l1": "k310", "r1": "k311", "l2": "k312", "r2": "k313",
+    "select": "k314", "start": "k315", "l3": "k317", "r3": "k318",
+    "up": "a17-", "down": "a17+", "left": "a16-", "right": "a16+"
+  },
+  "axes": {"lx": "a0", "ly": "a1", "rx": "a3", "ry": "a4"}
+}
