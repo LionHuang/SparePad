@@ -10,7 +10,7 @@
 2. On a Windows PC, open `\\<console address>\nuubOS` in File Explorer. The user name is `root`.
 3. Put `pad` into `roms`.
 
-Other ways are in the [nuubOS wiki](https://github.com/baf93/nuubOS/wiki/Remote-Access).
+Other ways are in the [nuubOS wiki](https://github.com/nuubos/nuubOS/wiki/Remote-Access).
 
 ## Buttons
 

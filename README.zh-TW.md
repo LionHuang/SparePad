@@ -8,7 +8,7 @@
 
 ## 三步就能玩
 
-1. **複製**：把 `pad` 這個檔案放進掌機的 `roms` 資料夾（[怎麼傳檔案到掌機](docs/manual.zh-TW.md#把檔案放進掌機)）。
+1. **複製**：下載 [`pad`](https://github.com/LionHuang/SparePad/releases/latest/download/pad)，放進掌機的 `roms` 資料夾（[怎麼傳檔案到掌機](docs/manual.zh-TW.md#把檔案放進掌機)）。
 2. **安裝**：在掌機的「應用程式」打開**終端機**，輸入這一行，再按 `↵`：
    ```
    sh /roms/pad

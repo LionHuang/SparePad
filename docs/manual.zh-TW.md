@@ -10,7 +10,7 @@
 2. 在電腦的檔案總管輸入 `\\掌機位址\nuubOS`，使用者名稱是 `root`。
 3. 把 `pad` 放進 `roms`。
 
-其他方法見 [nuubOS 的說明](https://github.com/baf93/nuubOS/wiki/Remote-Access)（英文）。
+其他方法見 [nuubOS 的說明](https://github.com/nuubos/nuubOS/wiki/Remote-Access)（英文）。
 
 ## 按鍵
 

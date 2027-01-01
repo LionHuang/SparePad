@@ -8,7 +8,7 @@ Use the Linux handheld you already own as a controller for Android games on your
 
 ## Three steps
 
-1. **Copy** the file `pad` into the `roms` folder of the handheld ([how to copy files to it](docs/manual.md#copying-files-to-the-handheld)).
+1. **Copy**: download [`pad`](https://github.com/LionHuang/SparePad/releases/latest/download/pad) and put it into the `roms` folder of the handheld ([how to copy files to it](docs/manual.md#copying-files-to-the-handheld)).
 2. **Install**: open **Terminal** in Applications on the handheld, type this line and press `↵`:
    ```
    sh /roms/pad
