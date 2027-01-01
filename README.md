@@ -16,7 +16,7 @@ Play Android games with the Linux handheld you already own. Nothing to install o
    The `/` is behind the `123` key at the bottom left. When it says "Installed", you are done.
 3. **Pair**: open **SparePad Bluetooth Gamepad** in Ports, choose the name on its screen in the phone's Bluetooth settings, then press **A** on the handheld to accept.
 
-From then on, just open SparePad and the phone reconnects by itself. Hold Select + Start for two seconds to leave. After a system update, repeat step 2.
+From then on, just open SparePad and the phone reconnects by itself. Hold Select + Start for two seconds to leave. After the handheld's system is updated, repeat step 2.
 
 ## Does it work on mine?
 
@@ -27,7 +27,7 @@ From then on, just open SparePad and the phone reconnects by itself. Hold Select
 | Any | muOS, Knulli, ROCKNIX and others | Not yet |
 
 - If the buttons do not match, choose "Set up buttons" in the settings and press each button once.
-- iPhone, iPad and computers are untested. No rumble.
+- iPhone, iPad and computers are untested. Rumble is not supported.
 
 ## More
 

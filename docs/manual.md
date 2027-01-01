@@ -71,7 +71,7 @@ They still control the handheld and are not sent to the phone.
 ## Reporting a problem
 
 1. Type `sh /roms/pad status` in Terminal. It saves the system details to a file.
-2. On a computer, open `roms/ports/sparepad/logs` on the handheld and attach the files in it.
+2. On a computer, open `roms/ports/sparepad/logs` on the handheld, then open an issue on [GitHub Issues](https://github.com/LionHuang/SparePad/issues) and attach the files in it.
 3. Tell us your handheld, your phone, and roughly when it went wrong.
 
 SparePad keeps the logs of the last 10 times you opened it, and `log.txt` is the newest, so it is fine if you have restarted it. They contain connection times, settings and battery level, but no phone names, Bluetooth addresses or which buttons you pressed.

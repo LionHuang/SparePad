@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-用手邊的 Linux 掌機玩 Android 手機遊戲。手機不用裝任何東西。
+用手邊的 Linux 掌機當搖桿，玩 Android 手機上的遊戲。手機不用裝任何東西。
 
 <img src="docs/img/screens-zh-tw.png" width="480" alt="掌機上的四個畫面：等手機連線、已連線、設定、藍牙名稱">
 
@@ -16,9 +16,9 @@
    `/` 要先按鍵盤左下角的 `123` 才找得到。看到「安裝完成」就好了。
 
    <img src="docs/img/terminal-zh-tw.png" width="320" alt="在終端機輸入 sh /roms/pad 後，顯示安裝完成">
-3. **配對**：到 Ports 打開 **SparePad 藍牙搖桿**，在手機的藍牙設定裡選掌機畫面上的名稱，再到掌機按 **A** 同意。
+3. **配對**：到 Ports 打開 **SparePad 藍牙搖桿**，到手機的藍牙設定，點選和掌機畫面上相同的名稱，再回掌機按 **A** 同意。
 
-以後只要打開 SparePad，手機就會自動連回來。按住 Select＋Start 兩秒離開。系統更新後，要再做一次第 2 步。
+以後只要打開 SparePad，手機就會自動連回來。按住 Select＋Start 兩秒離開。掌機的系統更新後，第 2 步要重做一次。
 
 ## 我的掌機能用嗎？
 
@@ -29,7 +29,7 @@
 | 任何機型 | muOS、Knulli、ROCKNIX 等 | 還不行 |
 
 - 按鍵對不上時，在設定裡選「重新設定按鍵」，照畫面每個鍵按一次就好。
-- iPhone、iPad 和電腦還沒測過。沒有震動。
+- iPhone、iPad 和電腦還沒測過。不支援震動。
 
 ## 想知道更多
 
@@ -37,4 +37,4 @@
 - [做一份機型設定檔](docs/devices.md)（英文）
 - [讓它支援別的系統](docs/porting.md)（英文）
 
-GPL-3.0-or-later。和 nuubOS、Anbernic 沒有關係。
+授權：GPL-3.0-or-later。本專案不是 nuubOS 或 Anbernic 的官方作品。

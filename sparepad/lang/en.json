@@ -57,7 +57,7 @@
   "menu_help_device": "Leave it on Auto unless the buttons are wrong",
   "menu_help_wizard": "Press every button once to make a profile",
   "menu_help_phone": "Disconnects {name} so that another phone can connect",
-  "menu_help_close": "Everything is saved",
+  "menu_help_close": "Changes are saved when you go back",
   "name_keys": "{a}: type   {b}: delete   {x}: upper / lower case   {y}: space",
   "name_keys2": "{start}: save    {select}: cancel",
   "name_hint": "Save an empty name to go back to automatic",
