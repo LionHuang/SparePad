@@ -2,7 +2,7 @@
 
 [繁體中文](README.zh-TW.md)
 
-Play Android games with the Linux handheld you already own. Nothing to install on the phone.
+Use the Linux handheld you already own as a controller for Android games on your phone. Nothing to install on the phone.
 
 <img src="docs/img/screens-en.png" width="480" alt="Four screens on the handheld: waiting for a phone, connected, settings, Bluetooth name">
 
