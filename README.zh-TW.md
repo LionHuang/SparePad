@@ -37,4 +37,10 @@
 - [做一份機型設定檔](docs/devices.md)（英文）
 - [讓它支援別的系統](docs/porting.md)（英文）
 
-授權：GPL-3.0-or-later。本專案不是 nuubOS 或 Anbernic 的官方作品。
+## 授權和名稱
+
+Copyright (C) 2026 LionHuang。程式碼採用 [GPL-3.0-or-later](LICENSE)：可以使用、修改和分享，散布時要用同樣的授權附上原始碼。
+
+授權只包含程式碼，不包含「SparePad」這個名稱。沒改過的版本可以照用原名；散布修改過的版本時，請換一個名稱，也不要讓人以為是官方版本。你可以註明「改自 SparePad」。
+
+本專案不是 nuubOS 或 Anbernic 的官方作品。

@@ -35,4 +35,10 @@ From then on, just open SparePad and the phone reconnects by itself. Hold Select
 - [Make a profile for your handheld](docs/devices.md)
 - [Bring it to another system](docs/porting.md)
 
-GPL-3.0-or-later. Not affiliated with nuubOS or Anbernic.
+## License and name
+
+Copyright (C) 2026 LionHuang. The code is under [GPL-3.0-or-later](LICENSE): you may use, change and share it. If you distribute it, include the source under the same license.
+
+The license covers the code, not the name "SparePad". Unmodified copies may keep the name. If you distribute a modified version, give it another name and do not present it as an official release. You may say that it is based on SparePad.
+
+Not affiliated with nuubOS or Anbernic.
