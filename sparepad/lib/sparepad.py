@@ -337,7 +337,12 @@ class Radio:
         b.call(BLUEZ, HCI, 'org.bluez.GattManager1', 'RegisterApplication', 'oa{sv}', (ROOT, {}))
         log('GATT registered')
         # a phone left over from last time must reconnect to see the new services
-        for path, ifs in b.call(BLUEZ, '/', OM, 'GetManagedObjects')[0].items():
+        try:
+            known = b.call(BLUEZ, '/', OM, 'GetManagedObjects')[0]
+        except DBusError as e:          # a sandbox may hide the list of paired devices
+            log('no device list', e.args[0])
+            known = {}
+        for path, ifs in known.items():
             d = ifs.get(DEV, {})
             if d.get('Connected') and not d.get('Icon', '').startswith(('audio', 'input')):
                 log('dropping the previous connection')

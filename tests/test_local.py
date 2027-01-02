@@ -144,6 +144,27 @@ a = app(); a.radio, a.level, a.sent = Batt(), 11, 0; a.minutes = 0; b.charging =
 for lv, want in ((10, 'low'), (9, ''), (5, 'low'), (4, '')):
     a.toast = ''; b.battery = lambda lv=lv: lv; a.each_minute(1); assert a.toast == want, lv
 
+# start-up: a phone left over from last time is dropped; a system that hides the device list is fine too
+class FakeBus:
+    def __init__(self, objects): self.objects, self.calls = objects, []
+    def call(self, dest, path, iface, member, sig='', args=()):
+        self.calls.append((member, path))
+        if member == 'GetManagedObjects':
+            if isinstance(self.objects, Exception): raise self.objects
+            return [self.objects]
+        return []
+b.system = lambda *cmd: None
+def start(objects):
+    rad = object.__new__(b.Radio); rad.bus, rad.advertising = FakeBus(objects), False
+    rad.start(); assert rad.advertising and rad.bus.calls[-1] == ('RegisterAdvertisement', b.HCI)
+    return [p for member, p in rad.bus.calls if member == 'Disconnect']
+dev = lambda icon, on=True: {b.DEV: {'Connected': on, 'Icon': icon}}
+assert start({'/phone': dev('phone'), '/away': dev('phone', False), '/buds': dev('audio-headset'), '/pad': dev('input-gaming'), '/x': {}}) == ['/phone']
+assert start(d.DBusError('org.freedesktop.DBus.Error.AccessDenied', [])) == []
+try: start(TimeoutError())
+except TimeoutError: pass
+else: raise AssertionError('a lost reply must start over')
+
 # log files: settings changes without the typed name, reasons for a lost connection, no addresses, a limit
 import shutil, subprocess
 real_write, out = os.write, []
